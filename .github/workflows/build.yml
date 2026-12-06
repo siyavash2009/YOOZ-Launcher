@@ -50,29 +50,26 @@ jobs:
           git commit -m "Extract project from zip and remove zip"
           git push
 
-      - name: Remove old source files that no longer exist
+      - name: Remove old VT leftovers
         shell: bash
         run: |
-          removed=0
+          old="src/main/java/vt src/main/resources/vt installer/vt-setup.iss installer/vt-setup-basic.iss installer/__pycache__ build out installer-out"
           for f in src/main/java/yooz/launcher/ui/BackupsCard.java \
                    src/main/java/yooz/launcher/ui/ContentPage.java \
                    src/main/java/yooz/launcher/ui/ModrinthDialog.java \
-                   src/main/java/yooz/launcher/core/Modrinth.java; do
-            if [ -f "$f" ]; then
-              git rm -q -f "$f"
+                   src/main/java/yooz/launcher/core/Modrinth.java; do old="$old $f"; done
+          removed=0
+          for p in $old; do
+            if [ -n "$(git ls-files -- "$p")" ]; then
+              git rm -r -q -f -- "$p"
               removed=1
             fi
-          done
-          for old in src/main/resources/vt installer/vt-setup.iss installer/vt-setup-basic.iss; do
-            if git ls-files --error-unmatch "$old" >/dev/null 2>&1 || [ -d "$old" ]; then
-              git rm -r -q -f --ignore-unmatch "$old"
-              removed=1
-            fi
+            rm -rf -- "$p"
           done
           if [ "$removed" = "1" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-            git commit -m "Remove old source files"
+            git commit -m "Remove old VT files"
             git push
           fi
 
@@ -87,6 +84,10 @@ jobs:
 
       # One version number for everything: version.txt (e.g. 2.1) + the build number -> 2.1.7
       # The app shows it, the setup file has it, and it is the GitHub release name.
+      - name: Delete old VT files from the build tree
+        shell: bash
+        run: rm -rf src/main/java/vt src/main/resources/vt installer/vt-setup.iss installer/vt-setup-basic.iss
+
       - name: Work out the version
         shell: bash
         run: |
