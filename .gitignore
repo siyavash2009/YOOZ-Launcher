@@ -2,8 +2,8 @@ build/
 .gradle/
 out/
 *.exe
-VT-Launcher-*.zip
+YOOZ-Launcher-*.zip
 .idea/
-src/main/resources/vt/authlib-injector.jar
+src/main/resources/yooz/authlib-injector.jar
 installer-out/
 installer/*.bmp

@@ -1,1 +1,3 @@
-# VT-Launcher
+# YOOZ Launcher
+
+Based on the source code of VT Launcher.

@@ -2,7 +2,7 @@ plugins {
     java
 }
 
-group = "vt"
+group = "yooz"
 // The workflow passes -Pappversion=<same number as the GitHub release>
 version = (findProperty("appversion") ?: "dev").toString()
 
@@ -26,13 +26,13 @@ tasks.withType<JavaCompile> {
 }
 
 tasks.processResources {
-    filesMatching("vt/app.properties") {
+    filesMatching("yooz/app.properties") {
         expand("version" to project.version.toString())
     }
 }
 
 tasks.jar {
-    archiveFileName.set("vt-launcher.jar")
+    archiveFileName.set("yooz-launcher.jar")
 }
 
 // Copies the app jar + all dependency jars into build/dist (input for jpackage)

@@ -1,11 +1,11 @@
 """Makes the installer pictures. Put your own art in installer/images/ (PNG) and it is used instead:
    installer/images/background.png  -> big picture on top of the installer window (about 1000 x 300)
-Nothing there? A dark red picture with the launcher logo is drawn."""
+Nothing there? A dark yellow picture with the launcher logo is drawn."""
 import os
 from PIL import Image, ImageDraw, ImageFont
 
 here = os.path.dirname(os.path.abspath(__file__))
-logo_path = os.path.join(here, "..", "src", "main", "resources", "vt", "logo.png")
+logo_path = os.path.join(here, "..", "src", "main", "resources", "yooz", "logo.png")
 bg_path = os.path.join(here, "images", "background.png")
 
 
@@ -18,7 +18,7 @@ def font(size, bold=False):
     return ImageFont.load_default()
 
 
-def gradient(w, h, top=(122, 10, 20), bottom=(14, 14, 18)):
+def gradient(w, h, top=(138, 106, 0), bottom=(14, 14, 18)):
     img = Image.new("RGB", (w, h))
     d = ImageDraw.Draw(img)
     for y in range(h):
@@ -47,8 +47,8 @@ else:
         lg = logo.resize((150, 150), Image.LANCZOS)
         art.paste(lg, (60, 75), lg)
     d = ImageDraw.Draw(art)
-    d.text((240, 105), "VT Launcher", font=font(64, True), fill=(255, 255, 255))
-    d.text((244, 190), "Minecraft Java launcher", font=font(26), fill=(230, 200, 205))
+    d.text((240, 105), "YOOZ Launcher", font=font(64, True), fill=(255, 255, 255))
+    d.text((244, 190), "Minecraft Java launcher", font=font(26), fill=(235, 225, 190))
 art.save(os.path.join(here, "art.bmp"), "BMP")
 
 # --- standard wizard pictures (finish page, header) ---

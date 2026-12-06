@@ -1,1 +1,1 @@
-rootProject.name = "vt-launcher"
+rootProject.name = "yooz-launcher"
