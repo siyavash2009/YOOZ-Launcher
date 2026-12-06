@@ -1,4 +1,4 @@
-name: Build VT Launcher
+name: Build YOOZ Launcher
 
 on:
   push:
@@ -39,7 +39,7 @@ jobs:
           rm -rf "$src/.github" "$src/.git"
 
           # the zip is the full source: remove old Java files so deleted classes do not stay behind
-          rm -rf src/main/java
+          rm -rf src/main/java src/main/resources/vt
 
           cp -a "$src"/. .
           git rm -q -f "${zips[@]}"
@@ -54,12 +54,18 @@ jobs:
         shell: bash
         run: |
           removed=0
-          for f in src/main/java/vt/launcher/ui/BackupsCard.java \
-                   src/main/java/vt/launcher/ui/ContentPage.java \
-                   src/main/java/vt/launcher/ui/ModrinthDialog.java \
-                   src/main/java/vt/launcher/core/Modrinth.java; do
+          for f in src/main/java/yooz/launcher/ui/BackupsCard.java \
+                   src/main/java/yooz/launcher/ui/ContentPage.java \
+                   src/main/java/yooz/launcher/ui/ModrinthDialog.java \
+                   src/main/java/yooz/launcher/core/Modrinth.java; do
             if [ -f "$f" ]; then
               git rm -q -f "$f"
+              removed=1
+            fi
+          done
+          for old in src/main/resources/vt installer/vt-setup.iss installer/vt-setup-basic.iss; do
+            if git ls-files --error-unmatch "$old" >/dev/null 2>&1 || [ -d "$old" ]; then
+              git rm -r -q -f --ignore-unmatch "$old"
               removed=1
             fi
           done
@@ -104,12 +110,12 @@ jobs:
           python -m pip install pillow
           python - <<'PY'
           from PIL import Image
-          p = "src/main/resources/vt/logo.png"
+          p = "src/main/resources/yooz/logo.png"
           im = Image.open(p).convert("RGBA")
           s = max(im.size)
           c = Image.new("RGBA", (s, s), (0, 0, 0, 0))
           c.paste(im, ((s - im.width) // 2, (s - im.height) // 2))
-          c.save("src/main/resources/vt/vt.ico", sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
+          c.save("src/main/resources/yooz/yooz.ico", sizes=[(16,16),(32,32),(48,48),(64,64),(128,128),(256,256)])
           PY
 
       # Skin support (authlib-injector) goes inside the app, so nothing is downloaded by the user later.
@@ -121,7 +127,7 @@ jobs:
           meta = json.load(urllib.request.urlopen("https://authlib-injector.yushi.moe/artifact/latest.json"))
           data = urllib.request.urlopen(meta["download_url"]).read()
           assert hashlib.sha256(data).hexdigest() == meta["checksums"]["sha256"], "authlib-injector checksum mismatch"
-          open("src/main/resources/vt/authlib-injector.jar", "wb").write(data)
+          open("src/main/resources/yooz/authlib-injector.jar", "wb").write(data)
           print("bundled authlib-injector", meta.get("version"))
           PY
 
@@ -134,12 +140,12 @@ jobs:
         run: |
           rm -rf out && mkdir out
           jpackage --type app-image \
-            --name "VT Launcher" \
+            --name "YOOZ Launcher" \
             --app-version "$VERSION" \
             --input build/dist \
-            --main-jar vt-launcher.jar \
-            --main-class vt.launcher.Main \
-            --icon src/main/resources/vt/vt.ico \
+            --main-jar yooz-launcher.jar \
+            --main-class yooz.launcher.Main \
+            --icon src/main/resources/yooz/yooz.ico \
             --dest out \
             --add-modules java.base,java.desktop,java.logging,java.management,java.net.http,java.xml,jdk.management,jdk.unsupported,jdk.httpserver,jdk.crypto.ec \
             --java-options "-Dfile.encoding=UTF-8" \
@@ -148,8 +154,8 @@ jobs:
             --java-options "-XX:-UsePerfData" \
             --java-options "-Xshare:auto" \
             --java-options "-XX:+AutoCreateSharedArchive" \
-            --java-options "-XX:SharedArchiveFile=\$APPDIR/vt-launcher.jsa"
-          powershell -NoProfile -Command "Compress-Archive -Path 'out/VT Launcher' -DestinationPath 'VT-Launcher-portable-v$VERSION.zip'"
+            --java-options "-XX:SharedArchiveFile=\$APPDIR/yooz-launcher.jsa"
+          powershell -NoProfile -Command "Compress-Archive -Path 'out/YOOZ Launcher' -DestinationPath 'YOOZ-Launcher-portable-v$VERSION.zip'"
 
       # Simple dark one-page Setup.exe (Inno Setup). If the styled script fails to compile, the plain one is used,
       # so there is always a Setup.exe. A failure is shown as a red error in the run summary.
@@ -168,30 +174,30 @@ jobs:
           if (-not (Test-Path $iscc)) { throw "Inno Setup could not be installed" }
           python -m pip install pillow
           python installer/make_images.py
-          & $iscc "/DAppVersion=$env:VERSION" "installer\vt-setup.iss"
+          & $iscc "/DAppVersion=$env:VERSION" "installer\yooz-setup.iss"
           if ($LASTEXITCODE -ne 0) {
             Write-Host "::warning::Styled installer failed to compile, building the plain installer instead"
-            & $iscc "/DAppVersion=$env:VERSION" "installer\vt-setup-basic.iss"
+            & $iscc "/DAppVersion=$env:VERSION" "installer\yooz-setup-basic.iss"
             if ($LASTEXITCODE -ne 0) { throw "Both installer scripts failed" }
           }
-          if (-not (Get-ChildItem installer-out\VT-Launcher-Setup-v*.exe)) { throw "Setup.exe was not created" }
+          if (-not (Get-ChildItem installer-out\YOOZ-Launcher-Setup-v*.exe)) { throw "Setup.exe was not created" }
 
       - name: Upload artifacts
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: VT-Launcher
+          name: YOOZ-Launcher
           path: |
-            VT-Launcher-portable-v*.zip
-            installer-out/VT-Launcher-Setup-v*.exe
+            YOOZ-Launcher-portable-v*.zip
+            installer-out/YOOZ-Launcher-Setup-v*.exe
           if-no-files-found: ignore
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ env.VERSION }}
-          name: VT Launcher v${{ env.VERSION }}
+          name: YOOZ Launcher v${{ env.VERSION }}
           files: |
-            VT-Launcher-portable-v*.zip
-            installer-out/VT-Launcher-Setup-v*.exe
+            YOOZ-Launcher-portable-v*.zip
+            installer-out/YOOZ-Launcher-Setup-v*.exe
           generate_release_notes: true
